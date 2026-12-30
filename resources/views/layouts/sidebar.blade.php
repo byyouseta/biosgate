@@ -1089,6 +1089,15 @@
                                 </p>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a href="/satusehat/smpk"
+                                class="nav-link @if (@session('anak') == 'SMPK') active @endif">
+                                <i class="nav-icon fas fa-book-dead"></i>
+                                <p>
+                                    SMPK
+                                </p>
+                            </a>
+                        </li>
                         {{-- @endcan --}}
                         <li class="nav-item @if (@session('anak') == 'Tool Satu Sehat') menu-is-opening menu-open @endif">
                             <a href="#" class="nav-link @if (@session('anak') == 'Tool Satu Sehat') active @endif">

@@ -276,62 +276,190 @@ class SatuSehatController extends Controller
                         ],
                         'json' => $dataEncounter
                     ]);
-                } catch (RequestException $e) {
-                    // Handle request exception
-                    $pesan = json_decode($e->getResponse()->getBody());
-                    if (!empty($pesan->issue) && ($pesan->issue[0]->code == 'duplicate')) {
-                        $check = ResponseSatuSehat::where('noRawat', $dataPengunjung->no_rawat)
-                            ->first();
 
-                        if (empty($check) || $check->count() == 0) {
-                            $simpan = new ResponseSatuSehat();
-                            $simpan->noRawat = $dataPengunjung->no_rawat;
-                            $simpan->tgl_registrasi = $dataPengunjung->tgl_registrasi;
-                            $simpan->encounter_id = 'duplicate';
-                            $simpan->save();
+                    // 2. Jika berhasil, ambil ID Encounter
+                    $result = json_decode($response->getBody()->getContents());
+
+                    $encounterId = $result->id ?? null;
+
+                    if ($encounterId) {
+                        ResponseSatuSehat::updateOrCreate(
+                            ['noRawat' => $dataPengunjung->no_rawat],
+                            [
+                                'tgl_registrasi' => $dataPengunjung->tgl_registrasi,
+                                'encounter_id'   => $encounterId,
+                            ]
+                        );
+                    }
+                    // } catch (RequestException $e) {
+                    //     // Handle request exception
+                    //     $pesan = json_decode($e->getResponse()->getBody());
+                    //     if (!empty($pesan->issue) && ($pesan->issue[0]->code == 'duplicate')) {
+                    //         $check = ResponseSatuSehat::where('noRawat', $dataPengunjung->no_rawat)
+                    //             ->first();
+
+                    //         if (empty($check) || $check->count() == 0) {
+                    //             $simpan = new ResponseSatuSehat();
+                    //             $simpan->noRawat = $dataPengunjung->no_rawat;
+                    //             $simpan->tgl_registrasi = $dataPengunjung->tgl_registrasi;
+                    //             $simpan->encounter_id = 'duplicate';
+                    //             $simpan->save();
+                    //         }
+                    //     }
+                    //     LogErrorSatuSehat::create([
+                    //         'subject' => 'Encounter Rajal',
+                    //         'keterangan' => "RequestException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
+                    //     ]);
+
+                    //     goto KirimPasienLain;
+                    // } catch (ClientException $e) {
+                    //     LogErrorSatuSehat::create([
+                    //         'subject' => 'Encounter Rajal',
+                    //         'keterangan' => "ClientException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
+                    //     ]);
+
+                    //     goto KirimPasienLain;
+                    // } catch (ConnectException $e) {
+                    //     LogErrorSatuSehat::create([
+                    //         'subject' => 'Encounter Rajal',
+                    //         'keterangan' => "ConnectException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
+                    //     ]);
+
+                    //     goto KirimPasienLain;
+                    // } catch (BadResponseException $e) {
+                    //     LogErrorSatuSehat::create([
+                    //         'subject' => 'Encounter Rajal',
+                    //         'keterangan' => "BadResponseException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
+                    //     ]);
+
+                    //     goto KirimPasienLain;
+                    // }
+
+                    // $responseData = json_decode($response->getBody());
+
+                    // if (!empty($responseData->id)) {
+                    //     $check = ResponseSatuSehat::where('noRawat', $dataPengunjung->no_rawat)
+                    //         ->first();
+
+                    //     if (empty($check) || $check->count() == 0) {
+                    //         $simpan = new ResponseSatuSehat();
+                    //         $simpan->noRawat = $dataPengunjung->no_rawat;
+                    //         $simpan->tgl_registrasi = $dataPengunjung->tgl_registrasi;
+                    //         $simpan->encounter_id = $responseData->id;
+                    //         $simpan->save();
+                    //     }
+                    // }
+                } catch (RequestException $e) {
+
+                    $response = $e->getResponse();
+
+                    $pesan = $response
+                        ? json_decode((string) $response->getBody())
+                        : null;
+
+                    // 3. Periksa apakah error duplicate
+                    $isDuplicate = false;
+
+                    if (!empty($pesan->issue)) {
+                        foreach ($pesan->issue as $issue) {
+                            if (($issue->code ?? null) === 'duplicate') {
+                                $isDuplicate = true;
+                                break;
+                            }
                         }
                     }
-                    LogErrorSatuSehat::create([
-                        'subject' => 'Encounter Rajal',
-                        'keterangan' => "RequestException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
-                    ]);
 
-                    goto KirimPasienLain;
-                } catch (ClientException $e) {
-                    LogErrorSatuSehat::create([
-                        'subject' => 'Encounter Rajal',
-                        'keterangan' => "ClientException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
-                    ]);
+                    if ($isDuplicate) {
 
-                    goto KirimPasienLain;
-                } catch (ConnectException $e) {
-                    LogErrorSatuSehat::create([
-                        'subject' => 'Encounter Rajal',
-                        'keterangan' => "ConnectException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
-                    ]);
+                        try {
 
-                    goto KirimPasienLain;
-                } catch (BadResponseException $e) {
-                    LogErrorSatuSehat::create([
-                        'subject' => 'Encounter Rajal',
-                        'keterangan' => "BadResponseException saat mengirim encounter Rajal untuk no rawat $dataPengunjung->no_rawat: " . json_decode($e->getMessage(), true),
-                    ]);
+                            // 4. Cari Encounter berdasarkan IHS Number pasien
+                            $responseGet = $client->request(
+                                'GET',
+                                'fhir-r4/v1/Encounter',
+                                [
+                                    'headers' => [
+                                        'Authorization' => "Bearer {$access_token}",
+                                        'Accept'        => 'application/json',
+                                    ],
+                                    'query' => [
+                                        'subject' => $idPasien
+                                    ]
+                                ]
+                            );
 
-                    goto KirimPasienLain;
-                }
+                            $bundle = json_decode(
+                                $responseGet->getBody()->getContents()
+                            );
 
-                $responseData = json_decode($response->getBody());
+                            $encounterId = null;
 
-                if (!empty($responseData->id)) {
-                    $check = ResponseSatuSehat::where('noRawat', $dataPengunjung->no_rawat)
-                        ->first();
+                            // 5. Cocokkan Encounter berdasarkan identifier no_rawat
+                            if (!empty($bundle->entry)) {
 
-                    if (empty($check) || $check->count() == 0) {
-                        $simpan = new ResponseSatuSehat();
-                        $simpan->noRawat = $dataPengunjung->no_rawat;
-                        $simpan->tgl_registrasi = $dataPengunjung->tgl_registrasi;
-                        $simpan->encounter_id = $responseData->id;
-                        $simpan->save();
+                                foreach ($bundle->entry as $entry) {
+
+                                    $encounter = $entry->resource ?? null;
+
+                                    if (!$encounter || empty($encounter->identifier)) {
+                                        continue;
+                                    }
+
+                                    foreach ($encounter->identifier as $identifier) {
+
+                                        if (
+                                            ($identifier->value ?? null) ==
+                                            $dataPengunjung->no_rawat
+                                        ) {
+                                            $encounterId = $encounter->id;
+                                            break 2;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 6. Simpan ID Encounter yang ditemukan
+                            if ($encounterId) {
+
+                                ResponseSatuSehat::updateOrCreate(
+                                    ['noRawat' => $dataPengunjung->no_rawat],
+                                    [
+                                        'tgl_registrasi' => $dataPengunjung->tgl_registrasi,
+                                        'encounter_id'   => $encounterId,
+                                    ]
+                                );
+                            } else {
+
+                                LogErrorSatuSehat::create([
+                                    'subject' => 'Encounter Rajal',
+                                    'keterangan' =>
+                                    "Encounter duplicate tetapi tidak ditemukan berdasarkan subject. " .
+                                        "No Rawat: {$dataPengunjung->no_rawat}, " .
+                                        "Patient: {$idPasien} - {$dataPengunjung->nm_pasien}"
+                                ]);
+                            }
+                        } catch (\Exception $ex) {
+
+                            LogErrorSatuSehat::create([
+                                'subject' => 'Encounter Rajal - GET Duplicate',
+                                'keterangan' =>
+                                "Gagal mencari Encounter. No Rawat: " .
+                                    $dataPengunjung->no_rawat . ". " .
+                                    $ex->getMessage()
+                            ]);
+                        }
+                    } else {
+
+                        // 7. Error selain duplicate
+                        LogErrorSatuSehat::create([
+                            'subject' => 'Encounter Rajal',
+                            'keterangan' =>
+                            "Gagal mengirim Encounter. No Rawat: " .
+                                $dataPengunjung->no_rawat . ". " .
+                                ($response
+                                    ? (string) $response->getBody()
+                                    : $e->getMessage())
+                        ]);
                     }
                 }
             }
@@ -439,47 +567,47 @@ class SatuSehatController extends Controller
                             }
 
                             //Khusus BPJS Kesehatan dl
-                            if ($cekPulang && $cekPulang->kd_pj = 'BPJ') {
-                                $coverage = CoverageSatuSehat::where('no_rkm_medis', $cekPulang->no_rkm_medis)->first();
-                                if (empty($coverage) || empty($coverage->coverage_id)) {
-                                    $dataPeserta = \App\Http\Controllers\SepController::peserta(
-                                        $cekPulang->no_bpjs,
-                                        $cekPulang->tgl_registrasi,
-                                    );
-                                    $idPasien = SatuSehatController::patientSehat($cekPulang->no_ktp);
+                            // if ($cekPulang && $cekPulang->kd_pj = 'BPJ') {
+                            //     $coverage = CoverageSatuSehat::where('no_rkm_medis', $cekPulang->no_rkm_medis)->first();
+                            //     if (empty($coverage) || empty($coverage->coverage_id)) {
+                            //         $dataPeserta = \App\Http\Controllers\SepController::peserta(
+                            //             $cekPulang->no_bpjs,
+                            //             $cekPulang->tgl_registrasi,
+                            //         );
+                            //         $idPasien = SatuSehatController::patientSehat($cekPulang->no_ktp);
 
-                                    if ($dataPeserta) {
-                                        $kelas = [
-                                            'kode' => $dataPeserta->hakKelas->kode,
-                                            'keterangan' => $dataPeserta->hakKelas->keterangan
-                                        ];
+                            //         if ($dataPeserta) {
+                            //             $kelas = [
+                            //                 'kode' => $dataPeserta->hakKelas->kode,
+                            //                 'keterangan' => $dataPeserta->hakKelas->keterangan
+                            //             ];
 
-                                        if (!empty($kelas)) {
-                                            $coverage = SatuSehatController::getCoverage(
-                                                $cekPulang->no_rkm_medis,
-                                                $idPasien,
-                                                $cekPulang->kd_pj,
-                                                $cekPulang->no_bpjs,
-                                                '100071505',
-                                                $kelas
-                                            );
-                                        }
-                                    }
-                                }
+                            //             if (!empty($kelas)) {
+                            //                 $coverage = SatuSehatController::getCoverage(
+                            //                     $cekPulang->no_rkm_medis,
+                            //                     $idPasien,
+                            //                     $cekPulang->kd_pj,
+                            //                     $cekPulang->no_bpjs,
+                            //                     '100071505',
+                            //                     $kelas
+                            //                 );
+                            //             }
+                            //         }
+                            //     }
 
-                                // dd($coverage, $dataTerkirim, $cekPulang);
+                            //     // dd($coverage, $dataTerkirim, $cekPulang);
 
-                                if ($coverage != null && $coverage->coverage_id != null) {
-                                    //Cek apakah sudah punya akun
+                            //     if ($coverage != null && $coverage->coverage_id != null) {
+                            //         //Cek apakah sudah punya akun
 
-                                    $account = SatuSehatController::akunSatuSehat($coverage, $dataTerkirim, $cekPulang, 'ralan');
+                            //         $account = SatuSehatController::akunSatuSehat($coverage, $dataTerkirim, $cekPulang, 'ralan');
 
-                                    if ($account != null) {
-                                        SyncChargeItemJob::dispatch($cekPulang->no_rawat)
-                                            ->onQueue('satusehat');
-                                    }
-                                }
-                            }
+                            //         if ($account != null) {
+                            //             SyncChargeItemJob::dispatch($cekPulang->no_rawat)
+                            //                 ->onQueue('satusehat');
+                            //         }
+                            //     }
+                            // }
 
                             // if($dataTerkirim->careplan_id != null && $dataTerkirim->condition_id != null && $dataTerkirim->procedure_id != null && $dataTerkirim->temperature_id != null) {
                             if ($cekPulang->kd_pj == 'BPJ') {
@@ -3412,7 +3540,9 @@ class SatuSehatController extends Controller
         // dd($data);
 
         foreach ($data as $key => $dataPengunjung) {
-            $cekLog = ResponseSatuSehat::where('noRawat', $dataPengunjung->no_rawat)->count();
+            $cekLog = ResponseSatuSehat::where('noRawat', $dataPengunjung->no_rawat)
+                ->where('encounter_id', '!=', null)
+                ->count();
 
             if ($cekLog == 0) {
                 $idRS = env('IDRS');
@@ -3528,7 +3658,7 @@ class SatuSehatController extends Controller
 
                             $body = (string) $response->getBody();
                             $test = json_decode($body);
-                            // dd($test->issue[0]->code, 'error2');
+                            dd($test, 'error2');
                             if (!empty($test->issue[0]->code == 'duplicate')) {
                                 // $simpan = new ResponseSatuSehat();
                                 // $simpan->noRawat = $dataPengunjung->no_rawat;

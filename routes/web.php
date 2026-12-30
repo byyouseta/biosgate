@@ -426,6 +426,8 @@ Route::get('/satusehat/cek/{id}/detail', 'SatuSehatController@checkRajalDetail')
 Route::get('/satusehat/cek/{id}/send', 'SatuSehatController@sendSingleBundle')->name('satuSehat.checkRajalSend');
 
 Route::get('/satusehat/radiologi', 'RadiologiController@index')->name('satuSehat.radiologi');
+Route::post('/satusehat/radiologi/kirim-dicom', 'DicomForwardController@store')->name('satuSehat.radiologi.kirimDicom');
+Route::get('/satusehat/radiologi/kirim-dicom/{log}/status', 'DicomForwardController@status')->name('satuSehat.radiologi.kirimDicomStatus');
 Route::get('/satusehat/radiologi/summary', 'RadiologiController@summary')->name('satuSehat.summaryRadiologi');
 
 Route::get('/satusehat/medication/summary', 'ObatSehatController@index')->name('satuSehat.summaryMedication');
@@ -449,6 +451,12 @@ Route::get('/satusehat/charge', 'ChargeItemController@index')->name('satuSehatCh
 Route::post('/satusehat/charge/sync/{no_rawat}', 'ChargeItemController@sync')->name('satuSehatCharge.sync');
 Route::post('/satusehat/charge/sync-all', 'ChargeItemController@syncAll')->name('satuSehatCharge.sync-all');
 Route::post('/satusehat/charge/send/{data}', 'ChargeItemController@send')->name('satuSehatCharge.send');
+
+Route::get('/satusehat/smpk', 'SmpkController@index')->name('satuSehatSmpk.index');
+Route::get('/satusehat/smpk/{id}/details', 'SmpkController@detail')->name('satuSehatSmpk.detail');
+Route::post('/satusehat/smpk/encounter/{id}/kirim', 'SmpkController@sendEncounter')->name('satuSehatSmpk.sendEncounter');
+Route::post('/satusehat/smpk/{id}/observation/{key}/kirim', 'SmpkController@sendObservation')->name('satuSehatSmpk.sendObservation');
+Route::post('/satusehat/smpk/{id}/composition/{key}/kirim', 'SmpkController@sendComposition')->name('satuSehatSmpk.sendComposition');
 
 Route::get('/satusehat/kfa', 'KfaController@cari')->name('satuSehat.kfa');
 Route::get('/satusehat/nakessehat', 'ToolSehatController@pegawaiSync')->name('satuSehat.pegawaiSync');

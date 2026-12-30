@@ -255,13 +255,11 @@
                                 rendah
                                 dari hak kelas perawatan pasien tersebut diatas, apabila ruangan
                                 perawatan yang sesuai hak kelas pasien dalam kondisi penuh.</li>
-                            <li> Bersedia melengkapi berkas persyaratan penjaminan biaya
-                                perawatan
-                                dalam waktu 3x24 jam, apabila melebihi batas waktu tersebut dan
-                                terjadi
-                                masalah ketidakaktifan nomor kartu JKN/ asuransi maka bersedia
-                                beralih
-                                menjadi pasien umum.**</li>
+                            <li> Bersedia melengkapi berkas persyaratan penjaminan biaya perawatan dalam waktu 3x24 jam
+                                hari kerja setelah masuk ranap atau sebelum pulang / meninggal / dirujuk apabila dirawat
+                                kurang dari 3x24 jam,
+                                apabila melebihi batas waktu tersebut dan terjadi masalah ketidakaktifan nomor kartu
+                                JKN/ asuransi maka bersedia beralih menjadi pasien umum.** </li>
                             <li> Bersedia membayar seluruh selisih tarif biaya perawatan yang
                                 telah
                                 dijalani pasien sesuai dengan hasil perhitungan tarif INA CBG

@@ -9,6 +9,7 @@ class SmpkSatuSehatObservation extends Model
     protected $fillable = [
         'smpk_case_id',
         'variable_key',
+        'item_key',
         'variable_name',
         'loinc_code',
         'loinc_display',

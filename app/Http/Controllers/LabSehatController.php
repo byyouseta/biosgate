@@ -3965,6 +3965,15 @@ class LabSehatController extends Controller
 
                                         goto KirimObservation;
                                     }
+                                } else {
+                                    $message = "Error Kirim Specimen dengan id service " . $idServiceRequest;
+
+                                    LogErrorSatuSehat::create([
+                                        'subject' => 'Kirim Specimen Lab',
+                                        'keterangan' => $message
+                                    ]);
+
+                                    goto KirimSpesimenlainnya;
                                 }
                             }
                         }
@@ -5005,6 +5014,8 @@ class LabSehatController extends Controller
                         }
                     }
                 }
+
+                KirimSpesimenlainnya:
             }
         }
 

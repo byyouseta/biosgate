@@ -176,26 +176,12 @@ class RedirectController extends Controller
             'aplikasi' => 'required|string',
         ]);
 
-        // Kirim ke WhatsApp API kamu
-        // $status = WaController::cekStatus();
-
-        // if ($status == 'online') {
-        //     $sessionApp = WaController::cekSession();
-        // } else {
-        //     $message = "Server tidak bisa dijangkau!";
-
-        //     return response()->json(['status' => 'failed', 'error' => $message], 500);
-        // }
 
         $telp = $request->phone;
 
         if (substr($telp, 0, 1) === '0') {
             $telp = '62' . substr($telp, 1);
         }
-
-
-        // if ($sessionApp == true) {
-        // $setting = Setting::where('nama', 'pesan')->first();
 
         $formatPesan = "Untuk mengaktifkan reset Password $request->aplikasi RSUP Surakarta, masukkan kode OTP: $request->otp. Berlaku selama 5 menit. JANGAN PERNAH membagikan kode ini kepada orang lain dalam keadaan apa pun.";
 
@@ -211,6 +197,14 @@ class RedirectController extends Controller
                     "content" => "$formatPesan"
                 ]
             ]);
+
+            $data = json_decode($response->getBody());
+
+            if ($data && $data->success == true) {
+                return response()->json(['status' => 'success']);
+            } else {
+                return response()->json(['status' => 'failed', 'error' => 'Gagal mengirim pesan'], 500);
+            }
         } catch (BadResponseException $e) {
             if ($e->hasResponse()) {
                 $response = $e->getResponse();
@@ -222,15 +216,6 @@ class RedirectController extends Controller
                 return response()->json(['status' => 'failed', 'error' => $test->body()], 500);
             }
         }
-
-        $data = json_decode($response->getBody());
-
-        if ($data && $data->success == true) {
-            return response()->json(['status' => 'success']);
-        } else {
-            return response()->json(['status' => 'failed', 'error' => 'Gagal mengirim pesan'], 500);
-        }
-        // }
     }
 
     //Untuk kirim pesan dengan format bebas, dengan log error jika gagal kirim

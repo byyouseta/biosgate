@@ -14,7 +14,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->bind(\App\Services\Dicom\DicomMoveScu::class, function () {
+            $config = config('dicom');
+
+            return new \App\Services\Dicom\DicomMoveScu(
+                $config['host'],
+                $config['port'],
+                $config['called_aet'],
+                $config['calling_aet'],
+                $config['move_destination_aet'],
+                $config['timeout']
+            );
+        });
     }
 
     /**

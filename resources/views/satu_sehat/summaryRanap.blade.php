@@ -29,7 +29,7 @@
                         <span class="info-box-icon bg-info"><i class="fas fa-hand-holding-medical"></i></span>
 
                         <div class="info-box-content">
-                            <span class="info-box-text">Kunjungan IGD</span>
+                            <span class="info-box-text">Kunjungan Ranap</span>
                             <span class="info-box-number">{{ $dataPasien->count() }}</span>
                         </div>
                         <!-- /.info-box-content -->

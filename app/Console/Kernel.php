@@ -26,6 +26,10 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')
         //          ->hourly();
+
+        $schedule->command('dicom:auto-forward')
+            ->everyFiveMinutes()
+            ->withoutOverlapping();
     }
 
     /**

@@ -174,6 +174,7 @@ class RanapSehatController extends Controller
                 ->get();
         }
 
+
         $idRS = env('IDRS');
 
         foreach ($data as $dataPengunjung) {
@@ -291,6 +292,9 @@ class RanapSehatController extends Controller
                     ]
 
                 ];
+
+                // dd($data->where('no_rawat', '2026/11/17/000284'), $dataEncounter, 'data encounter', $idRequest, 'id request');
+
 
                 if (strpos(strtoupper($dataPengunjung->nm_poli), 'IGD') !== false) {
                     if (!empty($idRequest)) {

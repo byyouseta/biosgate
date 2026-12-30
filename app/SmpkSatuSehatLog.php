@@ -30,7 +30,7 @@ class SmpkSatuSehatLog extends Model
         ];
     }
 
-    public function smpkCase(): BelongsTo
+    public function smpkCase()
     {
         return $this->belongsTo(
             SmpkSatuSehatCase::class,
@@ -38,7 +38,7 @@ class SmpkSatuSehatLog extends Model
         );
     }
 
-    public function observation(): BelongsTo
+    public function observation()
     {
         return $this->belongsTo(
             SmpkSatuSehatObservation::class,
@@ -46,7 +46,7 @@ class SmpkSatuSehatLog extends Model
         );
     }
 
-    public function composition(): BelongsTo
+    public function composition()
     {
         return $this->belongsTo(
             SmpkSatuSehatComposition::class,

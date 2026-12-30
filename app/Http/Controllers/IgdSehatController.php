@@ -407,6 +407,7 @@ class IgdSehatController extends Controller
                         };
                     }
                 } elseif ($cekPulang->status_lanjut == 'Ranap') {
+                    // dd($dataTerkirim->where('noRawat', '2026/11/17/000284')->first());
 
                     if ($dataTerkirim->triase_transportasi == null) {
                         IgdSehatController::sendTransportasiKedatangan($dataTerkirim->noRawat, $dataTerkirim->encounter_id);
@@ -594,7 +595,7 @@ class IgdSehatController extends Controller
 
                 Session::flash('error', $message);
 
-                return $message;
+                // return $message;
             }
 
             $dataResponse = json_decode($response->getBody());
@@ -2282,7 +2283,7 @@ class IgdSehatController extends Controller
                         Session::flash('error', $message);
                         return redirect()->back();
                     }
-                    dd($test, 'kirim data Service Request', $dataServiceRequest);
+                    // dd($test, 'kirim data Service Request', $dataServiceRequest);
                 }
 
                 $message = "Gagal kirim service request pasien IGD " . $noRawat;

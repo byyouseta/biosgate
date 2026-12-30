@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\DicomForwardLog;
 use App\LogErrorSatuSehat;
+use App\Services\Dicom\DicomAutoForwarder;
 use App\ResponseIgdSatuSehat;
 use App\ResponseRadiologiSatuSehat;
 use App\ResponseRanapSatuSehat;
@@ -13,6 +15,7 @@ use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 
 class RadiologiController extends Controller
@@ -22,7 +25,7 @@ class RadiologiController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(Request $request)
+    public function index(Request $request, DicomAutoForwarder $dicomAutoForwarder)
     {
         session()->put('ibu', 'Satu Sehat');
         session()->put('anak', 'Radiologi');
@@ -376,6 +379,19 @@ class RadiologiController extends Controller
             }
 
             KirimPasienLain:
+
+            // Kirim DICOM otomatis bila log radiologi sudah memiliki Service Request
+            // dan studi sudah tersedia di PACS (tidak mengirim ulang jika sudah sukses).
+            if (!empty($pasienRadio->ascension)) {
+                try {
+                    $dicomAutoForwarder->forwardIfEligible($pasienRadio->ascension);
+                } catch (\Throwable $e) {
+                    Log::error('DICOM auto forward error saat proses radiologi', [
+                        'accession_no' => $pasienRadio->ascension,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
         }
 
         $dataNoOrder = $dataPengunjung->pluck('ascension')->unique();
@@ -399,7 +415,9 @@ class RadiologiController extends Controller
             ->limit(100)
             ->get();
 
-        return view('satu_sehat.client_radiologi', compact('dataLog', 'dataPengunjung', 'dataError'));
+        $dicomLogs = DicomForwardLog::with('user')->orderBy('id', 'desc')->limit(20)->get();
+
+        return view('satu_sehat.client_radiologi', compact('dataLog', 'dataPengunjung', 'dataError', 'dicomLogs'));
     }
 
     public function summary(Request $request)
@@ -708,7 +726,8 @@ class RadiologiController extends Controller
                     }
                 }
 
-                dd($test, $dataObservation, 'sendObservation');
+                // dd($test, $dataObservation, 'sendObservation');
+                return redirect()->back()->with('error', 'Gagal kirim Observation pasien ' . $dataOrder->no_rawat);
             }
 
             $message = "Gagal kirim Service Request pasien " . $dataOrder->no_rawat;

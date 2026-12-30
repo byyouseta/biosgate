@@ -31,6 +31,10 @@
                                         <a href="{{ route('satuSehat.checkRajalSend', Crypt::encrypt($dataPasien->no_rawat)) }}"
                                             class="btn btn-primary btn-sm"><i class="far fa-paper-plane"></i> Kirim
                                             Ulang</a>
+                                    @elseif(empty($dataKiriman->encounter_id) && !in_array($dataPasien->kd_poli, ['MCU', 'LAB', 'PAK']))
+                                        <a href="{{ route('satuSehat.singleEncounter', Crypt::encrypt($dataPasien->no_rawat)) }}"
+                                            class="btn btn-primary btn-sm"><i class="far fa-paper-plane"></i> Kirim
+                                            Encounter</a>
                                     @endif
                                 </div>
                             </div>
